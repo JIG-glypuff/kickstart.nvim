@@ -431,10 +431,18 @@ do
     },
   }
 
+  vim.pack.add {
+    'https://github.com/navarasu/onedark.nvim',
+  }
+  require('onedark').setup {
+    style = 'darker',
+  }
+  require('onedark').load()
+
   -- Load the colorscheme here.
   -- Like many other themes, this one has different styles, and you could load
   -- any other, such as 'tokyonight-storm', 'tokyonight-moon', or 'tokyonight-day'.
-  vim.cmd.colorscheme 'tokyonight-night'
+  vim.cmd.colorscheme 'onedark'
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
@@ -734,6 +742,8 @@ do
   ---@type table<string, vim.lsp.Config>
   local servers = {
     -- clangd = {},
+    texlab = {},
+    harper_ls = {},
     -- gopls = {},
     -- pyright = {},
     -- tsc = {},
@@ -812,6 +822,28 @@ do
     vim.lsp.config(name, server)
     vim.lsp.enable(name)
   end
+
+  -- Locally installed custom servers
+
+  vim.lsp.config('rust_analyzer', {
+    cmd = { vim.fn.expand '/usr/bin/rust-analyzer' },
+    settings = {
+      ['rust-analyzer'] = {
+        -- your settings here
+      },
+    },
+  })
+  vim.lsp.enable 'rust_analyzer'
+  vim.lsp.config('clangd', {
+    cmd = { vim.fn.expand '/usr/lib/llvm/23/bin/clangd' },
+    settings = {
+      ['clangd'] = {
+        -- your settings here
+      },
+    },
+  })
+  vim.lsp.enable 'clangd'
+
 end
 
 -- ============================================================
@@ -915,7 +947,7 @@ do
     },
 
     sources = {
-      default = { 'lsp', 'path', 'snippets' },
+      default = { 'lsp', 'path', 'snippets', 'buffer' },
     },
 
     snippets = { preset = 'luasnip' },
@@ -927,7 +959,7 @@ do
     -- the rust implementation via `'prefer_rust_with_warning'`
     --
     -- See `:help blink-cmp-config-fuzzy` for more information
-    fuzzy = { implementation = 'lua' },
+    fuzzy = { implementation = 'prefer_rust_with_warning' },
 
     -- Shows a signature help window while you type arguments for a function
     signature = { enabled = true },
@@ -1023,7 +1055,7 @@ do
   -- NOTE: You can add your own plugins, configuration, etc. in `lua/custom/plugins/*.lua`.
   --
   -- For independent modules, uncomment the convenience loader:
-  -- require 'custom.plugins'
+  require 'custom.plugins'
   --
   -- `custom.plugins` automatically loads files from that directory, but their
   -- order is unspecified. If plugins depend on each other, keep them in the same
